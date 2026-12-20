@@ -1,0 +1,76 @@
+[
+  {
+    "ticket_id": "PR-7FA695",
+    "created_at": "2026-12-21T23:01:51+05:30",
+    "status": "UNVERIFIED CRASH SUSPECT",
+    "tier": "HIGH",
+    "confidence": 1.0,
+    "vehicle": "two-wheeler",
+    "location": {
+      "lat": 23.39454,
+      "lon": 77.45973,
+      "accuracy_m": 10,
+      "off_corridor_km": 0.0,
+      "map_link": "https://maps.google.com/?q=23.39454,77.45973"
+    },
+    "corridor": {
+      "name": "NH-SAMPLE (illustrative corridor)",
+      "chainage_km": 50.6,
+      "reference": "15.4 km before Plaza B (sample) (chainage 50.6 km)"
+    },
+    "suggested_asset": {
+      "id": "AMB-B",
+      "name": "Plaza B ambulance (sample)",
+      "distance_km": 15.4,
+      "eta_min_estimate": 17.4,
+      "eta_basis": "60 km/h + 2 min turnout (assumption)"
+    },
+    "evidence": {
+      "peak_g": 13.9,
+      "speed_before_kmh": 63,
+      "speed_after_kmh": 3,
+      "still_fraction": 0.74,
+      "tilt_deg": 81
+    },
+    "rider": {},
+    "operator_action": "HIGH confidence: attempt call-back and dispatch in parallel.",
+    "summary": "Possible two-wheeler crash, 15.4 km before Plaza B (sample) (chainage 50.6 km). Impact 13.9 g, speed 63->3 km/h, phone 74% motionless afterwards. Nearest asset: Plaza B ambulance (sample) (~15 km)."
+  },
+  {
+    "ticket_id": "PR-F02561",
+    "created_at": "2026-12-21T23:08:45+05:30",
+    "status": "UNVERIFIED CRASH SUSPECT",
+    "tier": "LOW",
+    "confidence": 0.1,
+    "vehicle": "two-wheeler",
+    "location": {
+      "lat": 23.51816,
+      "lon": 77.77448,
+      "accuracy_m": 10,
+      "off_corridor_km": 0.0,
+      "map_link": "https://maps.google.com/?q=23.51816,77.77448"
+    },
+    "corridor": {
+      "name": "NH-SAMPLE (illustrative corridor)",
+      "chainage_km": 85.2,
+      "reference": "19.2 km past Plaza B (sample) (chainage 85.2 km)"
+    },
+    "suggested_asset": {
+      "id": "AMB-B",
+      "name": "Plaza B ambulance (sample)",
+      "distance_km": 19.2,
+      "eta_min_estimate": 21.2,
+      "eta_basis": "60 km/h + 2 min turnout (assumption)"
+    },
+    "evidence": {
+      "peak_g": 3.9,
+      "speed_before_kmh": 26,
+      "speed_after_kmh": 12,
+      "still_fraction": 0.53,
+      "tilt_deg": 5
+    },
+    "rider": {},
+    "operator_action": "LOW confidence: call the rider back first; dispatch if no answer in 30 s.",
+    "summary": "Possible two-wheeler crash, 19.2 km past Plaza B (sample) (chainage 85.2 km). Impact 3.9 g, speed 26->12 km/h, phone 53% motionless afterwards. Nearest asset: Plaza B ambulance (sample) (~19 km)."
+  }
+]

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PraanRakshak: crash-suspect demo</title>
+<meta name="claude:search" content="PraanRakshak is a small web demo of an automatic crash alert for two-wheeler riders on highways. You replay simulated rides (a pothole, hard braking, a crash, a bump then a stop) or use your own phone’s motion sensors, watch the detector score the evidence, cancel with an “I am safe” button, and see the incident ticket a highway control room would receive. It looks like a highway message sign above a live trace. Similar to a crash-detection or SOS app prototype.">
+<style>
+:root{--bg:#eef1f4;--sf:#fff;--ink:#121a24;--mute:#566372;--line:#d5dbe2;--amber:#e8a010;--red:#c4382a;--green:#2a7f3f;--blue:#1f5fa8;--vms:#0b0f14;--vmsink:#ffb21e;--sel:#dbe7f5;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d131b;--sf:#151d27;--ink:#e9eef4;--mute:#93a1b0;--line:#263240;--amber:#f2b53a;--red:#ff7b6b;--green:#58c27a;--blue:#6aa7ee;--vms:#05080c;--sel:#1d2b3d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d131b;--sf:#151d27;--ink:#e9eef4;--mute:#93a1b0;--line:#263240;--amber:#f2b53a;--red:#ff7b6b;--green:#58c27a;--blue:#6aa7ee;--vms:#05080c;--sel:#1d2b3d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:780px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:26px;margin:0;letter-spacing:-.01em}.sub{color:var(--mute);margin:2px 0 14px}
+.badge{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--mute);margin-left:6px;vertical-align:middle;background:var(--sf)}
+.tabs{display:flex;gap:6px;margin:12px 0}.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:8px;font:inherit;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.vms{background:var(--vms);border-radius:10px;padding:16px 18px;min-height:96px;border:4px solid #20262e}
+.vms b{display:block;color:var(--vmsink);font:700 28px/1.15 "Arial Narrow","Roboto Condensed","Segoe UI",sans-serif;letter-spacing:.03em}
+.vms span{color:#d7dde4;font-size:15px}.vms.red b{color:#ff6a58}.vms.ok b{color:#6fe39b}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+canvas{width:100%;height:230px;display:block}
+.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px}
+.sc button{text-align:left;padding:10px 12px;border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:8px;font:inherit;cursor:pointer}
+.sc button small{display:block;color:var(--mute);font-size:13px}.sc button[aria-pressed=true]{background:var(--sel);border-color:var(--blue)}
+dl{display:grid;grid-template-columns:150px 1fr;gap:3px 12px;margin:0}dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
+.btn{font:inherit;border:0;border-radius:8px;padding:12px 18px;cursor:pointer;background:var(--blue);color:#fff;font-weight:600}
+.btn.safe{background:var(--green);font-size:22px;padding:16px 26px;width:100%}.btn.alt{background:transparent;border:1px solid var(--blue);color:var(--blue)}
+.cd{display:none;text-align:center;border:3px solid var(--red);border-radius:12px;padding:16px;margin-top:12px;background:var(--sf)}
+.cd .n{font:700 60px/1 "Arial Narrow","Segoe UI",sans-serif;color:var(--red);font-variant-numeric:tabular-nums}
+.tag{display:inline-block;color:#fff;font-weight:600;font-size:13px;border-radius:4px;padding:1px 8px}.tag.HIGH{background:var(--red)}.tag.LOW{background:#b7791f}
+ul.log{list-style:none;margin:0;padding:0;font-size:14px;color:var(--mute);max-height:170px;overflow:auto}ul.log li{padding:2px 0;border-bottom:1px dashed var(--line)}
+.fine{font-size:13px;color:var(--mute)}pre{white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:10px;font-size:14px;margin:8px 0 0}
+.hide{display:none}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>PraanRakshak<span class="badge">prototype</span></h1>
+<p class="sub">When a rider can’t call, the phone makes the call. Replay a ride, or try your own phone’s sensors.</p>
+<div class="tabs" role="tablist"><button role="tab" id="tabSim" aria-selected="true">Simulated rides</button><button role="tab" id="tabLive" aria-selected="false">My phone (live sensors)</button></div>
+
+<div class="vms" id="vms" aria-live="polite"><b id="vmsT">READY</b><span id="vmsS">Pick a ride to replay.</span></div>
+
+<section id="sim">
+ <div class="sc" id="scBtns"></div>
+ <div class="card"><canvas id="cv" role="img" aria-label="Acceleration and speed trace of the selected ride"></canvas>
+ <p class="fine" style="margin:6px 0 0">Blue: impact strength (g). Grey: GPS speed (km/h). Replay runs 3× faster than real time.</p></div>
+</section>
+
+<section id="live" class="hide">
+ <div class="card"><p style="margin-top:0">Uses your phone’s motion sensors and GPS. Hard shakes are scored exactly like the simulated rides, but only count if GPS says you are moving (at least 14 km/h). If you shake it while standing still, it will say “ignored: not riding”. Please don’t crash your phone to test it.</p>
+ <button class="btn" id="liveBtn">Start monitoring</button>
+ <dl style="margin-top:12px"><dt>Impact now</dt><dd id="lA">–</dd><dt>GPS speed</dt><dd id="lV">–</dd><dt>Status</dt><dd id="lS">Stopped</dd></dl></div>
+</section>
+
+<div class="cd" id="cd" role="alert"><div>Crash detected. Alert goes out in</div><div class="n" id="cdn">10</div><button class="btn safe" id="safe">I AM SAFE</button></div>
+
+<div class="card" id="res" style="display:none"><b>Evidence</b><dl id="ev" style="margin-top:8px"></dl></div>
+<div class="card" id="tk" style="display:none"><b>Ticket sent to the control room</b> <span id="tkTag"></span><pre id="tkTxt"></pre>
+ <p class="fine" style="margin:8px 0 4px">Family message</p><pre id="fam"></pre></div>
+<div class="card"><b>Log</b><ul class="log" id="log"></ul></div>
+<p class="fine">Prototype. Simulated rides come from a simulator we wrote; live mode has not been validated on real crashes. Corridor and ambulance bases are illustrative sample data. Nothing here contacts 1033, 112 or any ambulance. On simulated tests the detector caught 91.3% of crashes and raised 4.9% false alerts; real data will be harder.</p>
+</main>
+<script>
+const MODEL=__MODEL__, CORRIDOR=__CORRIDOR__, TRACES=__TRACES__;
+const FS=50,CAND=2.5,MINRIDE=4,COUNT=10,SPEEDUP=3,$=id=>document.getElementById(id);
+const med=a=>{a=a.filter(v=>v!=null&&!isNaN(v)).sort((x,y)=>x-y);if(!a.length)return NaN;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const mag=(T,k)=>Math.hypot(T.acc[3*k],T.acc[3*k+1],T.acc[3*k+2]);
+function candidates(T){const o=[];let last=-1e9;for(let k=0;k<T.n;k++){if(mag(T,k)>=CAND){if(!o.length||k-last>1.5*FS)o.push(k);last=k}}return o}
+function features(T,i){const n=T.n,t=i/FS;if(i+Math.floor(9.5*FS)>=n||i<Math.floor(4*FS))return null;
+ const sl=(a,b)=>[Math.max(Math.floor(a*FS),0),Math.min(Math.floor(b*FS),n)];
+ let [s0,s1]=sl(t-0.1,t+1.0),peak=0;for(let k=s0;k<s1;k++)peak=Math.max(peak,mag(T,k));
+ const g=(a,b)=>T.gv.filter((v,j)=>T.gt[j]>=a&&T.gt[j]<=b&&v!=null);
+ let vpre=med(g(t-8,t-1)),vpost=med(g(t+3,t+7));if(isNaN(vpre))vpre=0;if(isNaN(vpost))vpost=vpre;
+ const drop=vpre>0?Math.min(1,Math.max(0,1-vpost/Math.max(vpre,1e-3))):0;
+ [s0,s1]=sl(t+4,t+9);const am=[];for(let k=s0;k<s1;k++)am.push(mag(T,k));const md=med(am);let c=0;for(let k=s0;k<s1;k++)if(Math.abs(am[k-s0]-md)<0.08&&T.gm[k]<20)c++;
+ const still=c/Math.max(1,s1-s0);
+ const m3=(a,b)=>{const [p,q]=sl(a,b);let x=0,y=0,z=0;for(let k=p;k<q;k++){x+=T.acc[3*k];y+=T.acc[3*k+1];z+=T.acc[3*k+2]}const m=Math.max(1,q-p);return[x/m,y/m,z/m]};
+ const A=m3(t-3,t-0.5),B=m3(t+4,t+8),cs=(A[0]*B[0]+A[1]*B[1]+A[2]*B[2])/(Math.hypot(...A)*Math.hypot(...B)+1e-9);
+ const tilt=Math.acos(Math.max(-1,Math.min(1,cs)))*180/Math.PI;
+ return{x:[Math.log(peak),vpre*3.6/50,drop,still,tilt/90],d:{peak,vpre,vpost,drop,still,tilt}}}
+function conf(x){let z=MODEL.b;for(let j=0;j<5;j++)z+=(x[j]-MODEL.mean[j])/MODEL.std[j]*MODEL.w[j];return 1/(1+Math.exp(-z))}
+function detect(T){const out=[];for(const i of candidates(T)){const f=features(T,i);if(!f)continue;
+ const r={t:i/FS,d:f.d,p:null,tier:null,ignored:null};
+ if(f.d.vpre<MINRIDE){r.ignored="not riding";}else{r.p=conf(f.x);r.tier=r.p>=MODEL.thr_high?"HIGH":(r.p>=MODEL.thr_low?"LOW":null);}
+ out.push(r)}return out}
+const logEl=$("log");const log=m=>{const li=document.createElement("li");li.textContent=m;logEl.prepend(li)};
+function vms(t,s,cls=""){$("vms").className="vms "+cls;$("vmsT").textContent=t;$("vmsS").textContent=s}
+/* ---------- ticket ---------- */
+function posAt(ch){const P=CORRIDOR.polyline;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(ch>=a[2]&&ch<=b[2]){const u=(ch-a[2])/(b[2]-a[2]);return[a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1])]}}return[P[P.length-1][0],P[P.length-1][1]]}
+function ticket(r,ch,live){const d=r.d,tier=r.tier;let ref,loc,asset="";
+ if(ch!=null){const near=CORRIDOR.plazas.reduce((a,b)=>Math.abs(b.chainage_km-ch)<Math.abs(a.chainage_km-ch)?b:a);const dd=ch-near.chainage_km;
+  ref=`${Math.abs(dd).toFixed(1)} km ${dd>=0?"past":"before"} ${near.name} (chainage ${ch.toFixed(1)} km)`;
+  const am=CORRIDOR.assets.reduce((a,b)=>Math.abs(b.chainage_km-ch)<Math.abs(a.chainage_km-ch)?b:a);const dist=Math.abs(am.chainage_km-ch);const A=CORRIDOR.assumptions;
+  asset=`Nearest asset: ${am.name}, about ${dist.toFixed(0)} km, ETA about ${(A.turnout_min+60*dist/A.ambulance_speed_kmh).toFixed(0)} min (assumes ${A.ambulance_speed_kmh} km/h plus ${A.turnout_min} min turnout)`;
+  const p=posAt(ch);loc=`${p[0].toFixed(5)}, ${p[1].toFixed(5)}`}
+ else{ref="off the sample corridor (live location)";loc=live?`${live[0].toFixed(5)}, ${live[1].toFixed(5)}`:"unknown"}
+ const id="PR-"+Math.random().toString(16).slice(2,8).toUpperCase();
+ const txt=`Ticket ${id}   status: UNVERIFIED CRASH SUSPECT\nTier: ${tier}   confidence ${r.p.toFixed(2)}\nWhere: ${ref}\nLocation: ${loc}\nEvidence: peak ${d.peak.toFixed(1)} g, speed ${(d.vpre*3.6).toFixed(0)} → ${(d.vpost*3.6).toFixed(0)} km/h, phone ${Math.round(d.still*100)}% motionless, turned ${Math.round(d.tilt)}°\n${asset}\nOperator: ${tier==="LOW"?"call the rider back first; dispatch if no answer in 30 s":"call back and dispatch in parallel"}`;
+ const fam=tier==="HIGH"?`PraanRakshak alert: a possible crash was detected for the rider. Last location: https://maps.google.com/?q=${loc.replace(" ","")} (${ref}). A request has been sent to the highway control room. Please try calling now. This is automatic and may be a false alarm.`:"LOW tier: the family is not messaged yet. The operator calls the rider back first.";
+ return{id,txt,fam,tier}}
+/* ---------- countdown ---------- */
+let cdTimer=null;
+function startCountdown(onSend,onCancel){let n=COUNT;$("cd").style.display="block";$("cdn").textContent=n;vms("CRASH SUSPECT","Sending alert in "+n+" s unless cancelled","red");beep();
+ const done=()=>{clearInterval(cdTimer);$("cd").style.display="none"};
+ cdTimer=setInterval(()=>{n--;$("cdn").textContent=n;vms("CRASH SUSPECT","Sending alert in "+n+" s unless cancelled","red");beep();if(n<=0){done();onSend()}},1000);
+ $("safe").onclick=()=>{done();onCancel()}}
+function beep(){try{const a=beep.c||(beep.c=new (window.AudioContext||window.webkitAudioContext)());const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.06;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.15)}catch(e){}}
+function showEvidence(r){$("res").style.display="block";const d=r.d;
+ $("ev").innerHTML=`<dt>Peak impact</dt><dd>${d.peak.toFixed(1)} g</dd><dt>Speed before → after</dt><dd>${(d.vpre*3.6).toFixed(0)} → ${(d.vpost*3.6).toFixed(0)} km/h</dd><dt>Phone motionless</dt><dd>${Math.round(d.still*100)}% of 5 s</dd><dt>Phone turned</dt><dd>${Math.round(d.tilt)}°</dd><dt>Confidence</dt><dd>${r.p==null?"–":r.p.toFixed(2)} ${r.tier?`<span class="tag ${r.tier}">${r.tier}</span>`:""}</dd>`}
+function resolve(r,ch,live){showEvidence(r);
+ if(!r.tier){vms("NO ALERT","Confidence "+r.p.toFixed(2)+" is below the alert threshold. Nothing is sent.","ok");log("No alert (confidence "+r.p.toFixed(2)+")");return}
+ log(`Crash suspect, ${r.tier}, confidence ${r.p.toFixed(2)}. 10 s cancel window.`);
+ startCountdown(()=>{const t=ticket(r,ch,live);$("tk").style.display="block";$("tkTag").innerHTML=`<span class="tag ${t.tier}">${t.tier}</span>`;$("tkTxt").textContent=t.txt;$("fam").textContent=t.fam;
+   vms("TICKET SENT","Control room has the location and evidence.","red");log("Ticket "+t.id+" sent (mock)");window.__ticket=t},
+  ()=>{vms("CANCELLED","Rider tapped “I am safe”. Nothing is sent.","ok");log("Rider cancelled")})}
+/* ---------- simulated rides ---------- */
+const cv=$("cv"),ctx=cv.getContext("2d");let raf=null,cur=null;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function prep(t){return{n:t.gm.length,acc:Float32Array.from(t.acc),gm:Float32Array.from(t.gm),gt:t.gt,gv:t.gv}}
+function draw(t,T,upto){const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ const dur=T.n/FS,X=s=>30+(W-40)*s/dur,hA=H*0.55,ymax=Math.max(4,...t.mag.map(v=>v)),YA=v=>hA-8-(hA-18)*v/ymax;
+ ctx.strokeStyle=css("--line");ctx.fillStyle=css("--mute");ctx.font="11px sans-serif";ctx.lineWidth=1;
+ ctx.beginPath();ctx.moveTo(30,YA(CAND));ctx.lineTo(W-10,YA(CAND));ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);ctx.fillText("2.5 g trigger",34,YA(CAND)-4);ctx.fillText("g",8,14);
+ ctx.strokeStyle=css("--blue");ctx.lineWidth=1.2;ctx.beginPath();const end=Math.min(T.n-1,Math.floor(upto*FS));for(let k=0;k<=end;k+=2){const x=X(k/FS),y=YA(t.mag[k]);k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
+ const vmax=Math.max(20,...T.gv.filter(v=>v!=null).map(v=>v*3.6)),y0=hA+22,hh=H-y0-8;
+ ctx.strokeStyle=css("--mute");ctx.fillStyle=css("--mute");ctx.fillText("km/h",2,y0+10);ctx.beginPath();let first=true;
+ T.gt.forEach((s,j)=>{if(s>upto||T.gv[j]==null)return;const x=X(s),y=y0+hh-hh*T.gv[j]*3.6/vmax;first?ctx.moveTo(x,y):ctx.lineTo(x,y);first=false;ctx.fillRect(x-2,y-2,4,4)});ctx.stroke();
+ if(upto>=t.te){ctx.strokeStyle=css("--red");ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(t.te),4);ctx.lineTo(X(t.te),H-4);ctx.stroke();ctx.fillStyle=css("--red");ctx.fillText("impact",X(t.te)+4,14)}}
+function play(id){clearInterval(cdTimer);$("cd").style.display="none";$("res").style.display="none";$("tk").style.display="none";cancelAnimationFrame(raf);
+ const t=TRACES.find(x=>x.id===id),T=prep(t);t.mag=Array.from({length:T.n},(_,k)=>mag(T,k));cur=t;
+ document.querySelectorAll("#scBtns button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===id));
+ vms("RIDING","Replaying “"+t.title+"”…");log("Replay: "+t.title);const start=performance.now();let shown=false;
+ const step=now=>{const s=Math.min(T.n/FS,(now-start)/1000*SPEEDUP);draw(t,T,s);
+  if(!shown&&s>=t.te){shown=true;log("Impact at "+t.te.toFixed(0)+" s: "+(t.mag.reduce((a,b)=>Math.max(a,b)).toFixed(1))+" g")}
+  if(s<T.n/FS)raf=requestAnimationFrame(step);else{const res=detect(T);window.__detect=res;
+   if(!res.length){showEvidence({d:{peak:Math.max(...t.mag),vpre:0,vpost:0,still:0,tilt:0},p:null,tier:null});vms("NO ALERT","Impact stayed below the 2.5 g trigger. Nothing is sent.","ok");log("No candidate event")}
+   else resolve(res[0],t.chainage_km)}};
+ raf=requestAnimationFrame(step)}
+TRACES.forEach(t=>{const b=document.createElement("button");b.dataset.id=t.id;b.setAttribute("aria-pressed","false");b.innerHTML=`${t.title}<small>${t.blurb}</small>`;b.onclick=()=>play(t.id);$("scBtns").appendChild(b)});
+/* ---------- live sensors ---------- */
+const L={on:false,buf:[],gps:[],pending:false,last:-1e9};
+async function liveStart(){
+ try{if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function"){const r=await DeviceMotionEvent.requestPermission();if(r!=="granted"){$("lS").textContent="Motion permission denied";return}}}catch(e){$("lS").textContent="Could not get motion permission";return}
+ L.on=true;L.buf=[];L.gps=[];$("liveBtn").textContent="Stop monitoring";$("lS").textContent="Monitoring… no motion data yet";log("Live monitoring started");
+ window.addEventListener("devicemotion",onMotion);
+ if(navigator.geolocation)L.w=navigator.geolocation.watchPosition(p=>{const sp=p.coords.speed;L.pos=[p.coords.latitude,p.coords.longitude];if(sp!=null&&!isNaN(sp)){L.gps.push([performance.now()/1000,sp]);$("lV").textContent=(sp*3.6).toFixed(0)+" km/h"}else $("lV").textContent="no speed from GPS"},e=>{$("lV").textContent="GPS unavailable"},{enableHighAccuracy:true,maximumAge:0})}
+function liveStop(){L.on=false;window.removeEventListener("devicemotion",onMotion);if(L.w!=null)navigator.geolocation.clearWatch(L.w);$("liveBtn").textContent="Start monitoring";$("lS").textContent="Stopped";log("Live monitoring stopped")}
+function onMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const r=e.rotationRate||{},t=performance.now()/1000;
+ const s={t,x:a.x/9.81,y:a.y/9.81,z:a.z/9.81,g:Math.hypot(r.alpha||0,r.beta||0,r.gamma||0)};L.buf.push(s);while(L.buf.length&&t-L.buf[0].t>40)L.buf.shift();
+ const m=Math.hypot(s.x,s.y,s.z);$("lA").textContent=m.toFixed(2)+" g";$("lS").textContent=L.pending?"Impact seen, collecting evidence…":"Monitoring";
+ if(m>=CAND&&!L.pending&&t-L.last>1.5){L.pending=true;L.last=t;log("Impact "+m.toFixed(1)+" g. Collecting 9.5 s of evidence…");setTimeout(()=>analyse(t),9600)}}
+function analyse(t0){L.pending=false;const B=L.buf,N=Math.floor(22*FS),T={n:N,acc:new Float32Array(N*3),gm:new Float32Array(N),gt:[],gv:[]},t1=t0-12;
+ let j=0;for(let k=0;k<N;k++){const tt=t1+k/FS;while(j<B.length-2&&B[j+1].t<tt)j++;const a=B[j],b=B[Math.min(j+1,B.length-1)],u=b.t>a.t?Math.min(1,Math.max(0,(tt-a.t)/(b.t-a.t))):0;
+  T.acc[3*k]=a.x+u*(b.x-a.x);T.acc[3*k+1]=a.y+u*(b.y-a.y);T.acc[3*k+2]=a.z+u*(b.z-a.z);T.gm[k]=a.g+u*(b.g-a.g)}
+ for(let s=0;s<22;s++){const near=L.gps.filter(p=>Math.abs(p[0]-(t1+s))<1.5);T.gt.push(s);T.gv.push(near.length?med(near.map(p=>p[1])):null)}
+ const res=detect(T);window.__liveRes=res;if(!res.length){log("Evidence window had no usable event");return}
+ const r=res[0];if(r.ignored){log(`Ignored: ${r.ignored} (GPS speed before impact ${(r.d.vpre*3.6).toFixed(0)} km/h)`);vms("IGNORED","Impact while not riding. Nothing is sent.","ok");return}
+ resolve(r,null,L.pos)}
+$("liveBtn").onclick=()=>L.on?liveStop():liveStart();
+/* ---------- tabs ---------- */
+function tab(sim){$("sim").classList.toggle("hide",!sim);$("live").classList.toggle("hide",sim);$("tabSim").setAttribute("aria-selected",sim);$("tabLive").setAttribute("aria-selected",!sim);
+ vms("READY",sim?"Pick a ride to replay.":"Start monitoring, then ride (or shake the phone while still to see the ‘not riding’ gate).")}
+$("tabSim").onclick=()=>tab(true);$("tabLive").onclick=()=>tab(false);

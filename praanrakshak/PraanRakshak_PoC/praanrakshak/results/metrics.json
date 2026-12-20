@@ -1,0 +1,279 @@
+{
+  "test_seed": 2,
+  "n_per_scenario": 300,
+  "thresholds": {
+    "low": 0.09,
+    "high": 0.49
+  },
+  "per_scenario": {
+    "normal_ride": {
+      "is_crash": false,
+      "n": 300,
+      "high": 0.0,
+      "high_ci": [
+        0,
+        0.012643429997735661
+      ],
+      "any": 0.0,
+      "any_ci": [
+        0,
+        0.012643429997735661
+      ],
+      "baseline": 0.0,
+      "baseline_ci": [
+        0,
+        0.012643429997735661
+      ]
+    },
+    "rough_road": {
+      "is_crash": false,
+      "n": 300,
+      "high": 0.0,
+      "high_ci": [
+        0,
+        0.012643429997735661
+      ],
+      "any": 0.0,
+      "any_ci": [
+        0,
+        0.012643429997735661
+      ],
+      "baseline": 0.5633333333333334,
+      "baseline_ci": [
+        0.5067581755681922,
+        0.6183069899654279
+      ]
+    },
+    "pothole": {
+      "is_crash": false,
+      "n": 300,
+      "high": 0.0,
+      "high_ci": [
+        0,
+        0.012643429997735661
+      ],
+      "any": 0.0,
+      "any_ci": [
+        0,
+        0.012643429997735661
+      ],
+      "baseline": 0.26666666666666666,
+      "baseline_ci": [
+        0.21980519258939787,
+        0.31942840807621214
+      ]
+    },
+    "speed_breaker": {
+      "is_crash": false,
+      "n": 300,
+      "high": 0.023333333333333334,
+      "high_ci": [
+        0.01134751559829571,
+        0.04737255433287896
+      ],
+      "any": 0.15333333333333332,
+      "any_ci": [
+        0.11696581414513026,
+        0.1984669639866331
+      ],
+      "baseline": 0.07,
+      "baseline_ci": [
+        0.04623659396060609,
+        0.10463675583744661
+      ]
+    },
+    "hard_brake": {
+      "is_crash": false,
+      "n": 300,
+      "high": 0.0,
+      "high_ci": [
+        0,
+        0.012643429997735661
+      ],
+      "any": 0.0,
+      "any_ci": [
+        0,
+        0.012643429997735661
+      ],
+      "baseline": 0.0,
+      "baseline_ci": [
+        0,
+        0.012643429997735661
+      ]
+    },
+    "stop_at_signal": {
+      "is_crash": false,
+      "n": 300,
+      "high": 0.0,
+      "high_ci": [
+        0,
+        0.012643429997735661
+      ],
+      "any": 0.0,
+      "any_ci": [
+        0,
+        0.012643429997735661
+      ],
+      "baseline": 0.0,
+      "baseline_ci": [
+        0,
+        0.012643429997735661
+      ]
+    },
+    "phone_drop_parked": {
+      "is_crash": false,
+      "n": 300,
+      "high": 0.0,
+      "high_ci": [
+        0,
+        0.012643429997735661
+      ],
+      "any": 0.0,
+      "any_ci": [
+        0,
+        0.012643429997735661
+      ],
+      "baseline": 0.8366666666666667,
+      "baseline_ci": [
+        0.7906259121631731,
+        0.8741941783050182
+      ]
+    },
+    "bump_then_stop": {
+      "is_crash": false,
+      "n": 300,
+      "high": 0.06333333333333334,
+      "high_ci": [
+        0.04091655604878176,
+        0.09679203948257407
+      ],
+      "any": 0.23666666666666666,
+      "any_ci": [
+        0.19208795133542217,
+        0.28790425513005197
+      ],
+      "baseline": 0.4766666666666667,
+      "baseline_ci": [
+        0.4208006536261767,
+        0.5331227064403843
+      ]
+    },
+    "crash_low_speed": {
+      "is_crash": true,
+      "n": 300,
+      "high": 0.7666666666666667,
+      "high_ci": [
+        0.7156176619060443,
+        0.8109725087618301
+      ],
+      "any": 0.7733333333333333,
+      "any_ci": [
+        0.7226736931316665,
+        0.8170812318029047
+      ],
+      "baseline": 0.35333333333333333,
+      "baseline_ci": [
+        0.30140739106432274,
+        0.4089680150683464
+      ]
+    },
+    "crash_mid_speed": {
+      "is_crash": true,
+      "n": 300,
+      "high": 0.9566666666666667,
+      "high_ci": [
+        0.927281870871939,
+        0.9745037963967957
+      ],
+      "any": 0.9733333333333334,
+      "any_ci": [
+        0.9482704597024538,
+        0.9864270932330232
+      ],
+      "baseline": 0.75,
+      "baseline_ci": [
+        0.6980473999132474,
+        0.7956308850878847
+      ]
+    },
+    "crash_high_speed": {
+      "is_crash": true,
+      "n": 300,
+      "high": 0.98,
+      "high_ci": [
+        0.9570598132699448,
+        0.9908024939322289
+      ],
+      "any": 0.9933333333333333,
+      "any_ci": [
+        0.9760219257685385,
+        0.9981698899670288
+      ],
+      "baseline": 0.9633333333333334,
+      "baseline_ci": [
+        0.9355455130036123,
+        0.9794049085318193
+      ]
+    }
+  },
+  "macro": {
+    "crash_recall_high": 0.9011111111111111,
+    "crash_recall_any": 0.9133333333333332,
+    "crash_recall_baseline": 0.6888888888888888,
+    "noncrash_false_high": 0.010833333333333334,
+    "noncrash_false_any": 0.04875,
+    "noncrash_false_baseline": 0.27666666666666667
+  },
+  "timing": {
+    "decision_delay_s": 9.0,
+    "cancel_window_s": 10.0,
+    "note": "ticket leaves the phone about 19 s after impact by design (9 s evidence + 10 s cancel window); network delay not included"
+  },
+  "robustness": [
+    {
+      "setting": "nominal",
+      "crash_recall_high": 0.8933333333333332,
+      "crash_recall_any": 0.9066666666666666,
+      "crash_recall_baseline": 0.6699999999999999,
+      "noncrash_false_high": 0.00875,
+      "noncrash_false_any": 0.056249999999999994,
+      "noncrash_false_baseline": 0.28375
+    },
+    {
+      "setting": "sensor noise x2",
+      "crash_recall_high": 0.8933333333333332,
+      "crash_recall_any": 0.9033333333333333,
+      "crash_recall_baseline": 0.6766666666666667,
+      "noncrash_false_high": 0.00875,
+      "noncrash_false_any": 0.0475,
+      "noncrash_false_baseline": 0.29625
+    },
+    {
+      "setting": "sensor noise x3",
+      "crash_recall_high": 0.8966666666666666,
+      "crash_recall_any": 0.91,
+      "crash_recall_baseline": 0.6833333333333332,
+      "noncrash_false_high": 0.0075,
+      "noncrash_false_any": 0.037500000000000006,
+      "noncrash_false_baseline": 0.3075
+    },
+    {
+      "setting": "GPS dropout 30%",
+      "crash_recall_high": 0.8733333333333334,
+      "crash_recall_any": 0.8933333333333332,
+      "crash_recall_baseline": 0.6699999999999999,
+      "noncrash_false_high": 0.011250000000000001,
+      "noncrash_false_any": 0.052500000000000005,
+      "noncrash_false_baseline": 0.28375
+    },
+    {
+      "setting": "GPS dropout 60%",
+      "crash_recall_high": 0.7599999999999999,
+      "crash_recall_any": 0.7933333333333333,
+      "crash_recall_baseline": 0.6699999999999999,
+      "noncrash_false_high": 0.01,
+      "noncrash_false_any": 0.05625,
+      "noncrash_false_baseline": 0.28375
+    }
+  ]
+}

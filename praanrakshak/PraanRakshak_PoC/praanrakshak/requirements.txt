@@ -1,0 +1,4 @@
+numpy>=1.24
+matplotlib>=3.7
+scikit-learn>=1.3   # only needed to re-train the model (scripts/train.py)
+pytest>=7           # only needed to run tests
